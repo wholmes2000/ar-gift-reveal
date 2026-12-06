@@ -55,7 +55,8 @@
       <a-entity id="stumpsB" gltf-model="url(assets/stumps.glb?v=4)" actor="height: 0.09"
                 position="0.42 0 0" rotation="0 90 0"></a-entity>
 
-      <a-entity id="bowlerRig" position="-0.88 0 0.05">
+      <a-entity id="bowlerRig" position="-1.00 0 0.05"
+                animation__run="property: position; from: -1.00 0 0.05; to: -0.15 0 0.05; dur: 1100; easing: linear; autoplay: false; startEvents: runup">
         <a-entity id="bowler" gltf-model="url(assets/bowler.glb?v=4)" actor="height: 0.20; clip: "
                   position="0 0 0" rotation="0 90 0"></a-entity>
       </a-entity>
@@ -83,8 +84,8 @@ const TICKET = {
   stub:   'ADMIT\nTWO'
 };
 const GEO = {                       // stage coordinates (x along pitch, y up)
-  bowlerStartX: -0.88, bowlerEndX: -0.52,   // move the whole rig along the pitch
-  release: [-0.52, 0.17, 0.03],             // ball leaves the hand after the run-up
+  bowlerStartX: -1.00, bowlerEndX: -0.15,   // obvious full run-up across the stage
+  release: [-0.15, 0.17, 0.03],             // ball leaves the hand after the run-up
   contact: [ 0.30, 0.07, 0.00],             // bat meets ball here
   bounceAt: 0.62,                           // fraction of flight where ball pitches
   hitVelocity: [0.55, 0.55, -0.40],         // post-hit launch velocity
@@ -232,6 +233,7 @@ AFRAME.registerComponent('director', {
     if (MOVE_BOWLER) {
       this.bowlerRig.object3D.position.x = GEO.bowlerStartX;
       this.bowlerRig.setAttribute('position', `${GEO.bowlerStartX} 0 0.05`);
+      this.bowlerRig.emit('runup');
     }
     const [bw, bt] = this.actors();
     bw && bw.freeze(); bt && bt.freeze();
@@ -244,12 +246,8 @@ AFRAME.registerComponent('director', {
     this.t += Math.min(dt, 100) / 1000;
     const t = this.t, tR = d.release, tC = d.release + d.flight;
 
-    if (MOVE_BOWLER) {                                     // run-up (use "In Place" Mixamo clips)
-      const k = Math.min(t / tR, 1);
-      const runX = G.bowlerStartX + (G.bowlerEndX - G.bowlerStartX) * k;
-      this.bowlerRig.object3D.position.x = runX;
-      this.bowlerRig.setAttribute('position', `${runX} 0 0.05`);
-    }
+    // The bowler rig uses A-Frame's animation component so its translation is
+    // independent of the tracked target's own transform updates.
     if (!this.batterSwung && t >= this.swingAt) {
       this.batterSwung = true; const bt = this.batterEl.components.actor; bt && bt.playClip();
     }
