@@ -26,7 +26,7 @@
 <body>
 
 <div id="overlay">
-  <h1>🎄 Merry Christmas — TESTING</h1>
+  <h1>🎄 Merry Christmas</h1>
   <p>Lay the card flat, tap start, then point your camera at it.</p>
   <button id="go" disabled>Loading…</button>
   <div id="status" role="status" aria-live="polite"></div>
@@ -35,7 +35,7 @@
 
 <a-scene
   mindar-image="imageTargetSrc: ./assets/card.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiScanning: no; uiError: no;"
-  director="release: 1.8; flight: 0.75; contact: 0.36; bannerAt: 3; fade: 0.8"
+  director="release: 3.6; flight: 0.75; contact: 0.36; bannerAt: 4.6; fade: 0.8"
   color-space="sRGB" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -75,8 +75,8 @@
 /* ---------- EDIT ME ---------- */
 const TICKET = {
   kicker: '',
-  title:  'ENGLAND  v  BANGLADESH TESTING',
-  sub:    'Day Three',
+  title:  'ENGLAND  v  BANGLADESH',
+  sub:    'Test Match - Day Three',
   venue:  "Lord\u2019s Cricket Ground",
   date:   'Sunday 30 May 2027',
   seats:  '',
