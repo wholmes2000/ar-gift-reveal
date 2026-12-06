@@ -167,7 +167,7 @@ AFRAME.registerComponent('ticket-banner', {
     if (TICKET.kicker) {
       g.font = 'bold 34px Georgia, serif'; g.fillStyle = '#d4af37'; g.fillText(TICKET.kicker, 54, 90);
     }
-    g.font = 'bold 54px Georgia, serif'; g.fillStyle = '#f5ecd2'; g.fillText(TICKET.title, 54, 170);
+    g.font = 'bold 60px Georgia, serif'; g.fillStyle = '#f5ecd2'; g.fillText(TICKET.title, 54, 150);
     g.font = '38px Georgia, serif'; g.fillText(TICKET.sub, 54, 240);
     g.font = '42px Georgia, serif'; g.fillText(TICKET.venue, 54, 330);
     g.fillText(TICKET.date, 54, 390);
@@ -229,7 +229,7 @@ AFRAME.registerComponent('director', {
   pause(p) { this.actors().forEach(a => a && a.setPaused(p)); },
   start() {
     const d = this.data;
-    this.t = 0; this.state = 'running'; this.batterSwung = false;
+    this.t = 0; this.state = 'running'; this.batterSwung = false; this.releasePoint = null;
     this.swingAt = Math.max(0, d.release + d.flight - d.contact);
     this.endAt = Math.max(d.bannerAt + d.fade, d.release + d.flight + 1.5);
     this.ball.object3D.visible = true;
@@ -252,11 +252,24 @@ AFRAME.registerComponent('director', {
         this.bowlerRig.object3D.position.set(runX, 0, 0.05);
         this.bowlerRig.object3D.updateMatrixWorld(true);
         if (k < 1) {
-          this.ball.object3D.position.set(runX, 0.17, 0.03);
-          this.ball.setAttribute('position', `${runX} 0.17 0.03`);
+          const parts = this.bowlerEl.components.actor && this.bowlerEl.components.actor.parts;
+          const arm = parts && (parts.RightArm || parts.LeftArm);
+          const hand = new THREE.Vector3();
+          if (arm) {
+            arm.updateMatrixWorld(true);
+            hand.set(arm === (parts.RightArm || null) ? 0.18 : -0.18, 0, 0);
+            arm.localToWorld(hand);
+            this.ball.object3D.parent.worldToLocal(hand);
+          } else {
+            hand.set(runX, 0.17, 0.03);
+          }
+          this.releasePoint = hand.clone();
+          this.ball.object3D.position.copy(hand);
+          this.ball.setAttribute('position', `${hand.x} ${hand.y} ${hand.z}`);
         } else if (elapsed >= d.release && elapsed < d.release + d.flight) {
           const u = (elapsed - d.release) / d.flight;
-          const [rx, ry, rz] = GEO.release, [cx, cy, cz] = GEO.contact;
+          const [rx, ry, rz] = this.releasePoint ? this.releasePoint.toArray() : GEO.release;
+          const [cx, cy, cz] = GEO.contact;
           const b = GEO.bounceAt;
           const y = u < b
             ? ry * (1 - Math.pow(u / b, 2))
