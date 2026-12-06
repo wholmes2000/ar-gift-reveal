@@ -55,8 +55,10 @@
       <a-entity id="stumpsB" gltf-model="url(assets/stumps.glb?v=4)" actor="height: 0.09"
                 position="0.42 0 0" rotation="0 90 0"></a-entity>
 
-      <a-entity id="bowler" gltf-model="url(assets/bowler.glb?v=4)" actor="height: 0.20; clip: "
-                position="-0.52 0 0.05" rotation="0 90 0"></a-entity>
+      <a-entity id="bowlerRig" position="-0.88 0 0.05">
+        <a-entity id="bowler" gltf-model="url(assets/bowler.glb?v=4)" actor="height: 0.20; clip: "
+                  position="0 0 0" rotation="0 90 0"></a-entity>
+      </a-entity>
       <a-entity id="batter" gltf-model="url(assets/batter.glb?v=4)" actor="height: 0.20; clip: "
                 position="0.36 0 -0.02" rotation="0 -90 0"></a-entity>
 
@@ -81,8 +83,8 @@ const TICKET = {
   stub:   'ADMIT\nTWO'
 };
 const GEO = {                       // stage coordinates (x along pitch, y up)
-  bowlerStartX: -0.85, bowlerEndX: -0.20,   // long visible run-up distance (only if moveBowler)
-  release: [-0.30, 0.17, 0.03],             // ball leaves the hand here
+  bowlerStartX: -0.88, bowlerEndX: -0.52,   // move the whole rig along the pitch
+  release: [-0.48, 0.17, 0.03],             // ball leaves the hand beside the bowler
   contact: [ 0.30, 0.07, 0.00],             // bat meets ball here
   bounceAt: 0.62,                           // fraction of flight where ball pitches
   hitVelocity: [0.55, 0.55, -0.40],         // post-hit launch velocity
@@ -203,7 +205,7 @@ AFRAME.registerComponent('director', {
   init() {
     this.state = 'idle'; this.t = 0;
     const $ = (id) => document.getElementById(id);
-    this.ball = $('ball'); this.bowlerEl = $('bowler'); this.batterEl = $('batter'); this.bannerEl = $('banner');
+    this.ball = $('ball'); this.bowlerEl = $('bowler'); this.bowlerRig = $('bowlerRig'); this.batterEl = $('batter'); this.bannerEl = $('banner');
     this.el.addEventListener('targetFound', () => {
       $('hint').hidden = true;
       if (this.state === 'idle') this.start(); else if (this.state === 'running') this.pause(false);
@@ -226,7 +228,10 @@ AFRAME.registerComponent('director', {
     this.ball.object3D.position.set(...GEO.release);
     this.ball.setAttribute('position', GEO.release.join(' '));
     this.bannerEl.components['ticket-banner'].show(0);
-    this.bowlerEl.object3D.position.x = MOVE_BOWLER ? GEO.bowlerStartX : this.bowlerEl.object3D.position.x;
+    if (MOVE_BOWLER) {
+      this.bowlerRig.object3D.position.x = GEO.bowlerStartX;
+      this.bowlerRig.setAttribute('position', `${GEO.bowlerStartX} 0 0.05`);
+    }
     const [bw, bt] = this.actors();
     bw && bw.freeze(); bt && bt.freeze();
     this.pause(false);
@@ -241,10 +246,8 @@ AFRAME.registerComponent('director', {
     if (MOVE_BOWLER) {                                     // run-up (use "In Place" Mixamo clips)
       const k = Math.min(t / tR, 1);
       const runX = G.bowlerStartX + (G.bowlerEndX - G.bowlerStartX) * k;
-      this.bowlerEl.object3D.position.x = runX;
-      this.bowlerEl.setAttribute('position', `${runX} 0 0.05`);
-      const bowlerModel = this.bowlerEl.components.actor && this.bowlerEl.components.actor.model;
-      if (bowlerModel) bowlerModel.position.x = 0.42 * k;
+      this.bowlerRig.object3D.position.x = runX;
+      this.bowlerRig.setAttribute('position', `${runX} 0 0.05`);
     }
     if (!this.batterSwung && t >= this.swingAt) {
       this.batterSwung = true; const bt = this.batterEl.components.actor; bt && bt.playClip();
