@@ -81,7 +81,7 @@ const TICKET = {
   stub:   'ADMIT\nTWO'
 };
 const GEO = {                       // stage coordinates (x along pitch, y up)
-  bowlerStartX: -0.76, bowlerEndX: -0.30,   // visible run-up distance (only if moveBowler)
+  bowlerStartX: -0.85, bowlerEndX: -0.20,   // long visible run-up distance (only if moveBowler)
   release: [-0.30, 0.17, 0.03],             // ball leaves the hand here
   contact: [ 0.30, 0.07, 0.00],             // bat meets ball here
   bounceAt: 0.62,                           // fraction of flight where ball pitches
@@ -221,6 +221,7 @@ AFRAME.registerComponent('director', {
     this.swingAt = Math.max(0, d.release + d.flight - d.contact);
     this.endAt = Math.max(d.bannerAt + d.fade, d.release + d.flight + 1.5);
     this.ball.object3D.visible = false;
+    this.ball.setAttribute('visible', false);
     this.bannerEl.components['ticket-banner'].show(0);
     this.bowlerEl.object3D.position.x = MOVE_BOWLER ? GEO.bowlerStartX : this.bowlerEl.object3D.position.x;
     const [bw, bt] = this.actors();
@@ -236,7 +237,9 @@ AFRAME.registerComponent('director', {
 
     if (MOVE_BOWLER) {                                     // run-up (use "In Place" Mixamo clips)
       const k = Math.min(t / tR, 1);
-      this.bowlerEl.object3D.position.x = G.bowlerStartX + (G.bowlerEndX - G.bowlerStartX) * k;
+      const runX = G.bowlerStartX + (G.bowlerEndX - G.bowlerStartX) * k;
+      this.bowlerEl.object3D.position.x = runX;
+      this.bowlerEl.setAttribute('position', `${runX} 0 0.05`);
     }
     if (!this.batterSwung && t >= this.swingAt) {
       this.batterSwung = true; const bt = this.batterEl.components.actor; bt && bt.playClip();
@@ -248,12 +251,22 @@ AFRAME.registerComponent('director', {
       let y;
       if (u < b) { const a = u / b; y = ry * (1 - a * a); }          // falling to the pitch
       else       { const v = (u - b) / (1 - b); y = cy * (1 - (1 - v) * (1 - v)); } // bouncing up
+      const bx = rx + (cx - rx) * u;
+      const by = y + 0.020;
+      const bz = rz + (cz - rz) * u;
       ball.visible = true;
-      ball.position.set(rx + (cx - rx) * u, y + 0.012, rz + (cz - rz) * u);
+      this.ball.setAttribute('visible', true);
+      ball.position.set(bx, by, bz);
+      this.ball.setAttribute('position', `${bx} ${by} ${bz}`);
     } else if (t >= tC) {                                  // after the hit: ballistic arc
       const s = t - tC, [vx, vy, vz] = G.hitVelocity, [cx, cy, cz] = G.contact;
-      ball.position.set(cx + vx * s, cy + vy * s + 0.5 * G.gravity * s * s, cz + vz * s);
-      if (s > 1.4) ball.visible = false;
+      const bx = cx + vx * s;
+      const by = cy + vy * s + 0.5 * G.gravity * s * s;
+      const bz = cz + vz * s;
+      ball.position.set(bx, by, bz);
+      this.ball.setAttribute('visible', true);
+      this.ball.setAttribute('position', `${bx} ${by} ${bz}`);
+      if (s > 1.4) { ball.visible = false; this.ball.setAttribute('visible', false); }
     }
 
     const u = Math.min(Math.max((t - d.bannerAt) / d.fade, 0), 1);   // banner fade-in
