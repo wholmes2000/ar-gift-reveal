@@ -79,7 +79,7 @@ const TICKET = {
   sub:    'Day Three',
   venue:  "Lord\u2019s Cricket Ground",
   date:   'Sunday 30 May 2027',
-  seats:  'Block · Row · Seats',
+  seats:  '',
   stub:   'ADMIT\nTWO'
 };
 const GEO = {                       // stage coordinates (x along pitch, y up)
@@ -168,7 +168,8 @@ AFRAME.registerComponent('ticket-banner', {
     g.font = 'bold 66px Georgia, serif'; g.fillStyle = '#f5ecd2'; g.fillText(TICKET.title, 54, 180);
     g.font = '34px Georgia, serif'; g.fillText(TICKET.sub, 54, 240);
     g.font = '38px Georgia, serif'; g.fillText(TICKET.venue, 54, 330);
-    g.fillText(TICKET.date, 54, 390); g.fillText(TICKET.seats, 54, 450);
+    g.fillText(TICKET.date, 54, 390);
+    if (TICKET.seats) g.fillText(TICKET.seats, 54, 450);
     g.setLineDash([12, 10]); g.strokeStyle = '#d4af37'; g.lineWidth = 3;
     g.beginPath(); g.moveTo(790, 40); g.lineTo(790, 472); g.stroke();
     g.setLineDash([]); g.textAlign = 'center'; g.font = 'bold 54px Georgia, serif'; g.fillStyle = '#d4af37';
