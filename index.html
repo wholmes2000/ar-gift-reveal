@@ -55,7 +55,7 @@
       <a-entity id="stumpsB" gltf-model="url(assets/stumps.glb?v=4)" actor="height: 0.09"
                 position="0.42 0 0" rotation="0 90 0"></a-entity>
 
-      <a-entity id="bowlerRig" position="-1.00 0 0.05">
+      <a-entity id="bowlerRig" position="-1.85 0 0.05">
         <a-entity id="bowler" gltf-model="url(assets/bowler.glb?v=4)" actor="height: 0.20; clip: "
                   position="0 0 0" rotation="0 90 0"></a-entity>
       </a-entity>
@@ -83,7 +83,7 @@ const TICKET = {
   stub:   ''
 };
 const GEO = {                       // stage coordinates (x along pitch, y up)
-  bowlerStartX: -1.00, bowlerEndX: -0.15,   // obvious full run-up across the stage
+  bowlerStartX: -1.85, bowlerEndX: -0.15,   // doubled run-up distance
   release: [-0.15, 0.17, 0.03],             // ball leaves the hand after the run-up
   contact: [ 0.30, 0.07, 0.00],             // bat meets ball here
   bounceAt: 0.62,                           // fraction of flight where ball pitches
