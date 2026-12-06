@@ -35,7 +35,7 @@
 
 <a-scene
   mindar-image="imageTargetSrc: ./assets/card.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiScanning: no; uiError: no;"
-  director="release: 1.8; flight: 0.75; contact: 0.5; bannerAt: 3; fade: 0.8"
+  director="release: 1.8; flight: 0.75; contact: 0.36; bannerAt: 3; fade: 0.8"
   color-space="sRGB" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -87,8 +87,8 @@ const GEO = {                       // stage coordinates (x along pitch, y up)
   release: [-0.15, 0.17, 0.03],             // ball leaves the hand after the run-up
   contact: [ 0.30, 0.07, 0.00],             // bat meets ball here
   bounceAt: 0.62,                           // fraction of flight where ball pitches
-  hitVelocity: [0.55, 0.55, -0.40],         // post-hit launch velocity
-  gravity: -1.5
+  hitVelocity: [0.45, 1.00, 0.75],          // forward, upward and out to the side
+  gravity: -1.8
 };
 const MOVE_BOWLER = true;   // set false if your bowler clip already includes root motion
 
@@ -204,15 +204,17 @@ AFRAME.registerComponent('director', {
             bannerAt: { default: 3 }, fade: { default: 0.8 } },
   init() {
     this.state = 'idle'; this.t = 0;
-    this.bowlerFrame = 0;
+    this.bowlerFrame = 0; this.timelinePaused = false; this._rafDriven = false;
     const $ = (id) => document.getElementById(id);
     this.ball = $('ball'); this.bowlerEl = $('bowler'); this.bowlerRig = $('bowlerRig'); this.batterEl = $('batter'); this.bannerEl = $('banner');
     this.targetEl = document.querySelector('[mindar-image-target]');
     this.targetEl.addEventListener('targetFound', () => {
       $('hint').hidden = true;
+      this.timelinePaused = false;
       if (this.state === 'idle') this.start(); else if (this.state === 'running') this.pause(false);
     });
     this.targetEl.addEventListener('targetLost', () => {
+      this.timelinePaused = true;
       if (this.state === 'running') this.pause(true);
       if (this.state !== 'idle') return; $('hint').hidden = false;
     });
@@ -230,12 +232,16 @@ AFRAME.registerComponent('director', {
     this.ball.object3D.position.set(GEO.bowlerStartX, 0.17, 0.03);
     this.ball.setAttribute('position', `${GEO.bowlerStartX} 0.17 0.03`);
     this.bannerEl.components['ticket-banner'].show(0);
+    this._rafDriven = true;
     if (MOVE_BOWLER) {
       this.bowlerRig.object3D.position.x = GEO.bowlerStartX;
       this.bowlerRig.setAttribute('position', `${GEO.bowlerStartX} 0 0.05`);
       cancelAnimationFrame(this.bowlerFrame);
       const moveBowler = (now) => {
         if (this.state !== 'running') return;
+        if (this.timelinePaused) { this.bowlerFrame = requestAnimationFrame(moveBowler); return; }
+        const elapsed = (now - this.bowlerStartedAt) / 1000;
+        this.t = elapsed;
         const k = Math.min((now - this.bowlerStartedAt) / (d.release * 1000), 1);
         const runX = GEO.bowlerStartX + (GEO.bowlerEndX - GEO.bowlerStartX) * k;
         this.bowlerRig.object3D.position.set(runX, 0, 0.05);
@@ -243,7 +249,35 @@ AFRAME.registerComponent('director', {
         if (k < 1) {
           this.ball.object3D.position.set(runX, 0.17, 0.03);
           this.ball.setAttribute('position', `${runX} 0.17 0.03`);
+        } else if (elapsed >= d.release && elapsed < d.release + d.flight) {
+          const u = (elapsed - d.release) / d.flight;
+          const [rx, ry, rz] = GEO.release, [cx, cy, cz] = GEO.contact;
+          const b = GEO.bounceAt;
+          const y = u < b
+            ? ry * (1 - Math.pow(u / b, 2))
+            : cy * (1 - Math.pow(1 - (u - b) / (1 - b), 2));
+          const bx = rx + (cx - rx) * u;
+          const by = y + 0.020;
+          const bz = rz + (cz - rz) * u;
+          this.ball.object3D.position.set(bx, by, bz);
+          this.ball.setAttribute('position', `${bx} ${by} ${bz}`);
+        } else if (elapsed >= d.release + d.flight) {
+          const s = elapsed - (d.release + d.flight);
+          const [vx, vy, vz] = GEO.hitVelocity, [cx, cy, cz] = GEO.contact;
+          const bx = cx + vx * s;
+          const by = cy + vy * s + 0.5 * GEO.gravity * s * s;
+          const bz = cz + vz * s;
+          this.ball.object3D.position.set(bx, by, bz);
+          this.ball.setAttribute('position', `${bx} ${by} ${bz}`);
+          if (s > 1.4) this.ball.object3D.visible = false;
         }
+        if (!this.batterSwung && elapsed >= this.swingAt) {
+          this.batterSwung = true;
+          const bt = this.batterEl.components.actor; bt && bt.playClip();
+        }
+        const fadeU = Math.min(Math.max((elapsed - d.bannerAt) / d.fade, 0), 1);
+        this.bannerEl.components['ticket-banner'].show(fadeU * fadeU * (3 - 2 * fadeU));
+        if (elapsed >= this.endAt) { this.state = 'done'; return; }
         this.bowlerFrame = requestAnimationFrame(moveBowler);
       };
       this.bowlerStartedAt = performance.now();
@@ -255,6 +289,7 @@ AFRAME.registerComponent('director', {
     bw && bw.playClip();                                   // bowler starts immediately
   },
   tick(time, dt) {
+    if (this._rafDriven) return;
     if (this.state !== 'running') return;
     const d = this.data, G = GEO, ball = this.ball.object3D;
     this.t += Math.min(dt, 100) / 1000;
