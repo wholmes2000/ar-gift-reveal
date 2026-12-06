@@ -12,11 +12,11 @@
   [hidden] { display: none !important; }
   #overlay { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
     justify-content: center; gap: 14px; padding: 24px; text-align: center; color: #fff; background: #0b3d2e; }
-  #overlay h1 { margin: 0; font-size: 26px; }
+  #overlay h1 { margin: 0; font-size: 28px; }
   #overlay p { margin: 0; max-width: 28ch; opacity: .85; }
-  #go { font-size: 18px; padding: 14px 32px; border: 0; border-radius: 999px; background: #d7263d; color: #fff; }
+  #go { font-size: 20px; padding: 14px 32px; border: 0; border-radius: 999px; background: #d7263d; color: #fff; }
   #go:disabled { opacity: .5; }
-  #status { min-height: 1.4em; max-width: 42ch; font-size: 13px; color: #ffd9a8; }
+  #status { min-height: 1.4em; max-width: 42ch; font-size: 15px; color: #ffd9a8; }
   #hint { position: fixed; left: 0; right: 0; z-index: 5; text-align: center; color: #fff; pointer-events: none;
     bottom: calc(24px + env(safe-area-inset-bottom)); text-shadow: 0 1px 4px #000; }
 </style>
@@ -165,17 +165,17 @@ AFRAME.registerComponent('ticket-banner', {
     rr(14, 14, 996, 484, 30); g.lineWidth = 6; g.strokeStyle = '#d4af37'; g.stroke();
     g.fillStyle = '#f5ecd2'; g.textAlign = 'left';
     if (TICKET.kicker) {
-      g.font = 'bold 30px Georgia, serif'; g.fillStyle = '#d4af37'; g.fillText(TICKET.kicker, 54, 90);
+      g.font = 'bold 32px Georgia, serif'; g.fillStyle = '#d4af37'; g.fillText(TICKET.kicker, 54, 90);
     }
-    g.font = 'bold 46px Georgia, serif'; g.fillStyle = '#f5ecd2'; g.fillText(TICKET.title, 54, 180);
-    g.font = '34px Georgia, serif'; g.fillText(TICKET.sub, 54, 240);
-    g.font = '38px Georgia, serif'; g.fillText(TICKET.venue, 54, 330);
+    g.font = 'bold 48px Georgia, serif'; g.fillStyle = '#f5ecd2'; g.fillText(TICKET.title, 54, 180);
+    g.font = '36px Georgia, serif'; g.fillText(TICKET.sub, 54, 240);
+    g.font = '40px Georgia, serif'; g.fillText(TICKET.venue, 54, 330);
     g.fillText(TICKET.date, 54, 390);
     if (TICKET.seats) g.fillText(TICKET.seats, 54, 450);
     if (TICKET.stub) {
       g.setLineDash([12, 10]); g.strokeStyle = '#d4af37'; g.lineWidth = 3;
       g.beginPath(); g.moveTo(790, 40); g.lineTo(790, 472); g.stroke();
-      g.setLineDash([]); g.textAlign = 'center'; g.font = 'bold 54px Georgia, serif'; g.fillStyle = '#d4af37';
+      g.setLineDash([]); g.textAlign = 'center'; g.font = 'bold 56px Georgia, serif'; g.fillStyle = '#d4af37';
       TICKET.stub.split('\n').forEach((l, i) => g.fillText(l, 905, 230 + i * 64));
     }
 
