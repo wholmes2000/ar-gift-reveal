@@ -35,14 +35,14 @@
 
 <a-scene
   mindar-image="imageTargetSrc: ./assets/card.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiScanning: no; uiError: no;"
+  director="release: 1.1; flight: 0.75; contact: 0.5; bannerAt: 3; fade: 0.8"
   color-space="sRGB" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
   <!-- Timing (seconds since target first found): bowler releases at `release`, ball takes `flight`
        to reach the bat, `contact` = how far into the swing clip the bat meets the ball. -->
-  <a-entity mindar-image-target="targetIndex: 0"
-            director="release: 1.1; flight: 0.75; contact: 0.5; bannerAt: 3; fade: 0.8">
+  <a-entity mindar-image-target="targetIndex: 0">
 
     <!-- Stage: rotated so local +Y points UP from the card. 1 unit = card width. -->
     <a-entity id="stage" rotation="90 0 0" scale="1.35 1.35 1.35">
@@ -84,7 +84,7 @@ const TICKET = {
 };
 const GEO = {                       // stage coordinates (x along pitch, y up)
   bowlerStartX: -0.88, bowlerEndX: -0.52,   // move the whole rig along the pitch
-  release: [-0.48, 0.17, 0.03],             // ball leaves the hand beside the bowler
+  release: [-0.52, 0.17, 0.03],             // ball leaves the hand after the run-up
   contact: [ 0.30, 0.07, 0.00],             // bat meets ball here
   bounceAt: 0.62,                           // fraction of flight where ball pitches
   hitVelocity: [0.55, 0.55, -0.40],         // post-hit launch velocity
@@ -206,11 +206,12 @@ AFRAME.registerComponent('director', {
     this.state = 'idle'; this.t = 0;
     const $ = (id) => document.getElementById(id);
     this.ball = $('ball'); this.bowlerEl = $('bowler'); this.bowlerRig = $('bowlerRig'); this.batterEl = $('batter'); this.bannerEl = $('banner');
-    this.el.addEventListener('targetFound', () => {
+    this.targetEl = document.querySelector('[mindar-image-target]');
+    this.targetEl.addEventListener('targetFound', () => {
       $('hint').hidden = true;
       if (this.state === 'idle') this.start(); else if (this.state === 'running') this.pause(false);
     });
-    this.el.addEventListener('targetLost', () => {
+    this.targetEl.addEventListener('targetLost', () => {
       if (this.state === 'running') this.pause(true);
       if (this.state !== 'idle') return; $('hint').hidden = false;
     });
@@ -225,8 +226,8 @@ AFRAME.registerComponent('director', {
     this.endAt = Math.max(d.bannerAt + d.fade, d.release + d.flight + 1.5);
     this.ball.object3D.visible = true;
     this.ball.setAttribute('visible', true);
-    this.ball.object3D.position.set(...GEO.release);
-    this.ball.setAttribute('position', GEO.release.join(' '));
+    this.ball.object3D.position.set(GEO.bowlerStartX, 0.17, 0.03);
+    this.ball.setAttribute('position', `${GEO.bowlerStartX} 0.17 0.03`);
     this.bannerEl.components['ticket-banner'].show(0);
     if (MOVE_BOWLER) {
       this.bowlerRig.object3D.position.x = GEO.bowlerStartX;
