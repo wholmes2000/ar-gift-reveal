@@ -50,14 +50,14 @@
       <a-light type="ambient" intensity="1.1"></a-light>
       <a-light type="directional" intensity="1.2" position="0.3 1 0.8"></a-light>
 
-      <a-entity id="stumpsA" gltf-model="url(assets/stumps.glb?v=2)" actor="height: 0.09"
+      <a-entity id="stumpsA" gltf-model="url(assets/stumps.glb?v=3)" actor="height: 0.09"
                 position="-0.40 0 0" rotation="0 90 0"></a-entity>
-      <a-entity id="stumpsB" gltf-model="url(assets/stumps.glb?v=2)" actor="height: 0.09"
+      <a-entity id="stumpsB" gltf-model="url(assets/stumps.glb?v=3)" actor="height: 0.09"
                 position="0.42 0 0" rotation="0 90 0"></a-entity>
 
-      <a-entity id="bowler" gltf-model="url(assets/bowler.glb?v=2)" actor="height: 0.20; clip: "
+      <a-entity id="bowler" gltf-model="url(assets/bowler.glb?v=3)" actor="height: 0.20; clip: "
                 position="-0.52 0 0.05" rotation="0 90 0"></a-entity>
-      <a-entity id="batter" gltf-model="url(assets/batter.glb?v=2)" actor="height: 0.20; clip: "
+      <a-entity id="batter" gltf-model="url(assets/batter.glb?v=3)" actor="height: 0.20; clip: "
                 position="0.36 0 -0.02" rotation="0 -90 0"></a-entity>
 
       <a-sphere id="ball" radius="0.012" color="#c1121f" segments-width="14" segments-height="10"
@@ -93,7 +93,7 @@ const MOVE_BOWLER = true;   // set false if your bowler clip already includes ro
 AFRAME.registerComponent('actor', {
   schema: { height: { default: 0.2 }, clip: { default: '' } },
   init() {
-    this.mixer = null; this.action = null;
+    this.mixer = null; this.action = null; this.fallbackTime = 0; this.fallbackRunning = false; this.fallbackPaused = false;
     this.el.addEventListener('model-loaded', (e) => {
       const model = e.detail.model;
       // measure in the model's own space (detach so the stage rotation doesn't skew the box)
@@ -106,6 +106,8 @@ AFRAME.registerComponent('actor', {
       parent.add(model);
       model.scale.multiplyScalar(s);
       model.position.y -= box.min.y * s;            // feet on the card
+      this.parts = {};
+      model.traverse((n) => { if (n.name) this.parts[n.name] = n; });
       const clips = model.animations || [];
       const clip = this.data.clip ? THREE.AnimationClip.findByName(clips, this.data.clip) : clips[0];
       if (clip) {
@@ -117,10 +119,36 @@ AFRAME.registerComponent('actor', {
       }
     });
   },
-  freeze()   { if (!this.action) return; this.action.reset(); this.action.play(); this.action.paused = true; this.mixer.update(0); },
-  playClip() { if (!this.action) return; this.action.reset(); this.action.play(); this.action.paused = false; },
-  setPaused(p) { if (this.mixer) this.mixer.timeScale = p ? 0 : 1; },
-  tick(t, dt) { if (this.mixer) this.mixer.update(Math.min(dt, 100) / 1000); }
+  freeze() {
+    this.fallbackTime = 0; this.fallbackRunning = false;
+    if (!this.action) return;
+    this.action.reset(); this.action.play(); this.action.paused = true; this.mixer.update(0);
+  },
+  playClip() {
+    if (this.action) { this.action.reset(); this.action.play(); this.action.paused = false; return; }
+    this.fallbackTime = 0; this.fallbackRunning = true;
+  },
+  setPaused(p) { this.fallbackPaused = p; if (this.mixer) this.mixer.timeScale = p ? 0 : 1; },
+  tick(t, dt) {
+    const step = Math.min(dt, 100) / 1000;
+    if (this.mixer) this.mixer.update(step);
+    if (!this.fallbackRunning || this.fallbackPaused) return;
+    this.fallbackTime += step;
+    if (this.el.id === 'bowler') {
+      const swing = Math.sin(this.fallbackTime * 18) * 0.65;
+      if (this.parts.LeftArm) this.parts.LeftArm.rotation.z = swing;
+      if (this.parts.RightArm) this.parts.RightArm.rotation.z = -swing;
+      if (this.parts.LeftLeg) this.parts.LeftLeg.rotation.x = -swing * 0.35;
+      if (this.parts.RightLeg) this.parts.RightLeg.rotation.x = swing * 0.35;
+    } else if (this.el.id === 'batter') {
+      const u = Math.min(this.fallbackTime / 0.65, 1);
+      const hit = u < 0.55 ? u / 0.55 : 1 - (u - 0.55) / 0.45;
+      const angle = -1.15 + Math.max(0, hit) * 2.45;
+      if (this.parts.Bat) this.parts.Bat.rotation.z = angle;
+      if (this.parts.LeftArm) this.parts.LeftArm.rotation.z = angle * 0.45;
+      if (this.parts.RightArm) this.parts.RightArm.rotation.z = angle * 0.45;
+    }
+  }
 });
 
 /* ---------- ticket banner: canvas texture on a plane + thin gold slab ---------- */
