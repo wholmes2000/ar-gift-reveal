@@ -97,6 +97,7 @@ AFRAME.registerComponent('actor', {
     this.mixer = null; this.action = null; this.fallbackTime = 0; this.fallbackRunning = false; this.fallbackPaused = false;
     this.el.addEventListener('model-loaded', (e) => {
       const model = e.detail.model;
+      this.model = model;
       // measure in the model's own space (detach so the stage rotation doesn't skew the box)
       const parent = model.parent;
       if (!parent) { console.warn('Loaded glTF has no parent:', this.el.id); return; }
@@ -220,8 +221,10 @@ AFRAME.registerComponent('director', {
     this.t = 0; this.state = 'running'; this.batterSwung = false;
     this.swingAt = Math.max(0, d.release + d.flight - d.contact);
     this.endAt = Math.max(d.bannerAt + d.fade, d.release + d.flight + 1.5);
-    this.ball.object3D.visible = false;
-    this.ball.setAttribute('visible', false);
+    this.ball.object3D.visible = true;
+    this.ball.setAttribute('visible', true);
+    this.ball.object3D.position.set(...GEO.release);
+    this.ball.setAttribute('position', GEO.release.join(' '));
     this.bannerEl.components['ticket-banner'].show(0);
     this.bowlerEl.object3D.position.x = MOVE_BOWLER ? GEO.bowlerStartX : this.bowlerEl.object3D.position.x;
     const [bw, bt] = this.actors();
@@ -240,6 +243,8 @@ AFRAME.registerComponent('director', {
       const runX = G.bowlerStartX + (G.bowlerEndX - G.bowlerStartX) * k;
       this.bowlerEl.object3D.position.x = runX;
       this.bowlerEl.setAttribute('position', `${runX} 0 0.05`);
+      const bowlerModel = this.bowlerEl.components.actor && this.bowlerEl.components.actor.model;
+      if (bowlerModel) bowlerModel.position.x = 0.42 * k;
     }
     if (!this.batterSwung && t >= this.swingAt) {
       this.batterSwung = true; const bt = this.batterEl.components.actor; bt && bt.playClip();
