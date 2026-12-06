@@ -55,8 +55,7 @@
       <a-entity id="stumpsB" gltf-model="url(assets/stumps.glb?v=4)" actor="height: 0.09"
                 position="0.42 0 0" rotation="0 90 0"></a-entity>
 
-      <a-entity id="bowlerRig" position="-1.00 0 0.05"
-                animation__run="property: position; from: -1.00 0 0.05; to: -0.15 0 0.05; dur: 1100; easing: linear; autoplay: false; startEvents: runup">
+      <a-entity id="bowlerRig" position="-1.00 0 0.05">
         <a-entity id="bowler" gltf-model="url(assets/bowler.glb?v=4)" actor="height: 0.20; clip: "
                   position="0 0 0" rotation="0 90 0"></a-entity>
       </a-entity>
@@ -205,6 +204,7 @@ AFRAME.registerComponent('director', {
             bannerAt: { default: 3 }, fade: { default: 0.8 } },
   init() {
     this.state = 'idle'; this.t = 0;
+    this.bowlerFrame = 0;
     const $ = (id) => document.getElementById(id);
     this.ball = $('ball'); this.bowlerEl = $('bowler'); this.bowlerRig = $('bowlerRig'); this.batterEl = $('batter'); this.bannerEl = $('banner');
     this.targetEl = document.querySelector('[mindar-image-target]');
@@ -233,7 +233,17 @@ AFRAME.registerComponent('director', {
     if (MOVE_BOWLER) {
       this.bowlerRig.object3D.position.x = GEO.bowlerStartX;
       this.bowlerRig.setAttribute('position', `${GEO.bowlerStartX} 0 0.05`);
-      this.bowlerRig.emit('runup');
+      cancelAnimationFrame(this.bowlerFrame);
+      const moveBowler = (now) => {
+        if (this.state !== 'running') return;
+        const k = Math.min((now - this.bowlerStartedAt) / (d.release * 1000), 1);
+        const runX = GEO.bowlerStartX + (GEO.bowlerEndX - GEO.bowlerStartX) * k;
+        this.bowlerRig.object3D.position.set(runX, 0, 0.05);
+        this.bowlerRig.object3D.updateMatrixWorld(true);
+        this.bowlerFrame = requestAnimationFrame(moveBowler);
+      };
+      this.bowlerStartedAt = performance.now();
+      this.bowlerFrame = requestAnimationFrame(moveBowler);
     }
     const [bw, bt] = this.actors();
     bw && bw.freeze(); bt && bt.freeze();
@@ -246,8 +256,7 @@ AFRAME.registerComponent('director', {
     this.t += Math.min(dt, 100) / 1000;
     const t = this.t, tR = d.release, tC = d.release + d.flight;
 
-    // The bowler rig uses A-Frame's animation component so its translation is
-    // independent of the tracked target's own transform updates.
+    // The bowler rig is driven by the browser animation loop started above.
     if (!this.batterSwung && t >= this.swingAt) {
       this.batterSwung = true; const bt = this.batterEl.components.actor; bt && bt.playClip();
     }
