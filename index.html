@@ -35,7 +35,7 @@
 
 <a-scene
   mindar-image="imageTargetSrc: ./assets/card.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiScanning: no; uiError: no;"
-  director="release: 1.1; flight: 0.75; contact: 0.5; bannerAt: 3; fade: 0.8"
+  director="release: 1.8; flight: 0.75; contact: 0.5; bannerAt: 3; fade: 0.8"
   color-space="sRGB" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -240,6 +240,10 @@ AFRAME.registerComponent('director', {
         const runX = GEO.bowlerStartX + (GEO.bowlerEndX - GEO.bowlerStartX) * k;
         this.bowlerRig.object3D.position.set(runX, 0, 0.05);
         this.bowlerRig.object3D.updateMatrixWorld(true);
+        if (k < 1) {
+          this.ball.object3D.position.set(runX, 0.17, 0.03);
+          this.ball.setAttribute('position', `${runX} 0.17 0.03`);
+        }
         this.bowlerFrame = requestAnimationFrame(moveBowler);
       };
       this.bowlerStartedAt = performance.now();
