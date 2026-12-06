@@ -2,19 +2,17 @@
 
 A mobile WebAR cricket ticket reveal using A-Frame and MindAR image tracking.
 
-## Current status
+## Included assets
 
-The repaired `index.html` is included. The page expects these files under `assets/`:
+- `index.html` — repaired AR experience
+- `assets/card.mind` — compiled from the QR target
+- `assets/qr-target.png` — QR code linking to the live site
+- `assets/bowler.glb`, `assets/batter.glb`, `assets/stumps.glb` — lightweight stylised placeholder models
 
-- `card.mind` — compiled MindAR target
-- `bowler.glb`
-- `batter.glb`
-- `stumps.glb`
+The models are intentionally simple low-poly placeholders so the experience can be tested immediately. They can later be replaced with more detailed animated GLBs without changing the scene logic.
 
-The QR code can also be used as the tracking target, but the final QR artwork must be compiled into `card.mind`.
+## Live site
 
-## GitHub Pages
+https://wholmes2000.github.io/ar-gift-reveal/
 
-Enable Pages in **Settings → Pages**, selecting the `main` branch and `/ (root)`. GitHub will then provide the public HTTPS URL needed by mobile camera permissions.
-
-The page currently reports missing assets clearly until the target and models are added.
+GitHub Pages is enabled from the `main` branch with HTTPS.
