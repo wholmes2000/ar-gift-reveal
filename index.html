@@ -6,6 +6,9 @@
 <title>Cricket Gift Reveal</title>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0b3d2e; font-family: system-ui, sans-serif; }
+  /* MindAR inserts the camera video behind the transparent A-Frame canvas. */
+  body > video { z-index: 0 !important; }
+  a-scene { position: fixed; inset: 0; z-index: 1; }
   [hidden] { display: none !important; }
   #overlay { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
     justify-content: center; gap: 14px; padding: 24px; text-align: center; color: #fff; background: #0b3d2e; }
