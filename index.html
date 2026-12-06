@@ -35,7 +35,7 @@
 
 <a-scene
   mindar-image="imageTargetSrc: ./assets/card.mind; autoStart: false; maxTrack: 1; uiLoading: no; uiScanning: no; uiError: no;"
-  director="release: 3.6; flight: 2.1; contact: 0.36; bannerAt: 5.95; fade: 0.8"
+  director="release: 3.6; flight: 1.53; contact: 0.36; bannerAt: 5.35; fade: 0.8"
   color-space="sRGB" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
 
   <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -51,16 +51,16 @@
       <a-light type="directional" intensity="1.2" position="0.3 1 0.8"></a-light>
 
       <a-entity id="stumpsA" gltf-model="url(assets/stumps.glb?v=4)" actor="height: 0.09"
-                position="-0.81 0 0" rotation="0 90 0"></a-entity>
+                position="-0.605 0 0" rotation="0 90 0"></a-entity>
       <a-entity id="stumpsB" gltf-model="url(assets/stumps.glb?v=4)" actor="height: 0.09"
-                position="0.83 0 0" rotation="0 90 0"></a-entity>
+                position="0.625 0 0" rotation="0 90 0"></a-entity>
 
-      <a-entity id="bowlerRig" position="-2.26 0 0.05">
+      <a-entity id="bowlerRig" position="-2.055 0 0.05">
         <a-entity id="bowler" gltf-model="url(assets/bowler.glb?v=4)" actor="height: 0.20; clip: "
                   position="0 0 0" rotation="0 90 0"></a-entity>
       </a-entity>
       <a-entity id="batter" gltf-model="url(assets/batter.glb?v=4)" actor="height: 0.20; clip: "
-                position="0.76 0 -0.02" rotation="0 -90 0"></a-entity>
+                position="0.555 0 -0.02" rotation="0 -90 0"></a-entity>
 
       <a-sphere id="ball" radius="0.020" color="#d71920" segments-width="18" segments-height="14"
                 material="color: #d71920; emissive: #5a0000; emissive-intensity: 0.45; roughness: 0.35"
@@ -83,9 +83,9 @@ const TICKET = {
   stub:   ''
 };
 const GEO = {                       // stage coordinates (x along pitch, y up)
-  bowlerStartX: -2.26, bowlerEndX: -0.56,   // same run-up length and speed as stable version
-  release: [-0.56, 0.17, 0.03],             // release just beyond the widened bowler's stumps
-  contact: [ 0.70, 0.07, 0.00],             // bat meets ball at the widened batter's stumps
+  bowlerStartX: -2.055, bowlerEndX: -0.355, // 25% reduction from the doubled spacing
+  release: [-0.355, 0.17, 0.03],            // release just beyond the bowler's stumps
+  contact: [ 0.565, 0.07, 0.00],            // bat meets ball at the batter's stumps
   bounceAt: 0.62,                           // fraction of flight where ball pitches
   hitVelocity: [0.45, 1.00, 0.75],          // forward, upward and out to the side
   gravity: -1.8
