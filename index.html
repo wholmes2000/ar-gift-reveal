@@ -45,7 +45,7 @@
             director="release: 1.1; flight: 0.75; contact: 0.5; bannerAt: 3; fade: 0.8">
 
     <!-- Stage: rotated so local +Y points UP from the card. 1 unit = card width. -->
-    <a-entity id="stage" rotation="90 0 0">
+    <a-entity id="stage" rotation="90 0 0" scale="1.35 1.35 1.35">
 
       <a-light type="ambient" intensity="1.1"></a-light>
       <a-light type="directional" intensity="1.2" position="0.3 1 0.8"></a-light>
@@ -60,8 +60,9 @@
       <a-entity id="batter" gltf-model="url(assets/batter.glb?v=3)" actor="height: 0.20; clip: "
                 position="0.36 0 -0.02" rotation="0 -90 0"></a-entity>
 
-      <a-sphere id="ball" radius="0.012" color="#c1121f" segments-width="14" segments-height="10"
-                material="roughness: 0.4" visible="false"></a-sphere>
+      <a-sphere id="ball" radius="0.020" color="#d71920" segments-width="18" segments-height="14"
+                material="color: #d71920; emissive: #5a0000; emissive-intensity: 0.45; roughness: 0.35"
+                visible="false"></a-sphere>
 
       <a-entity id="banner" ticket-banner position="0 0.34 0"></a-entity>
     </a-entity>
@@ -80,7 +81,7 @@ const TICKET = {
   stub:   'ADMIT\nTWO'
 };
 const GEO = {                       // stage coordinates (x along pitch, y up)
-  bowlerStartX: -0.52, bowlerEndX: -0.33,   // run-up distance (only if moveBowler)
+  bowlerStartX: -0.76, bowlerEndX: -0.30,   // visible run-up distance (only if moveBowler)
   release: [-0.30, 0.17, 0.03],             // ball leaves the hand here
   contact: [ 0.30, 0.07, 0.00],             // bat meets ball here
   bounceAt: 0.62,                           // fraction of flight where ball pitches
