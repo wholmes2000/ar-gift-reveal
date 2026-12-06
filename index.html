@@ -83,7 +83,7 @@ const TICKET = {
   stub:   ''
 };
 const GEO = {                       // stage coordinates (x along pitch, y up)
-  bowlerStartX: -2.055, bowlerEndX: -0.355, // 25% reduction from the doubled spacing
+  bowlerStartX: -2.055, bowlerEndX: -0.119, // continues forward for 0.5s after release
   release: [-0.355, 0.17, 0.03],            // release just beyond the bowler's stumps
   contact: [ 0.565, 0.07, 0.00],            // bat meets ball at the batter's stumps
   bounceAt: 0.62,                           // fraction of flight where ball pitches
@@ -229,7 +229,7 @@ AFRAME.registerComponent('director', {
   pause(p) { this.actors().forEach(a => a && a.setPaused(p)); },
   start() {
     const d = this.data;
-    this.t = 0; this.state = 'running'; this.batterSwung = false; this.releasePoint = null;
+    this.t = 0; this.state = 'running'; this.batterSwung = false; this.releasePoint = null; this.bowlerFrozen = false;
     this.swingAt = Math.max(0, d.release + d.flight - d.contact);
     this.endAt = Math.max(d.bannerAt + d.fade, d.release + d.flight + 1.5);
     this.ball.object3D.visible = true;
@@ -247,11 +247,12 @@ AFRAME.registerComponent('director', {
         if (this.timelinePaused) { this.bowlerFrame = requestAnimationFrame(moveBowler); return; }
         const elapsed = (now - this.bowlerStartedAt) / 1000;
         this.t = elapsed;
-        const k = Math.min((now - this.bowlerStartedAt) / (d.release * 1000), 1);
+        const runDuration = d.release + 0.5;
+        const k = Math.min((now - this.bowlerStartedAt) / (runDuration * 1000), 1);
         const runX = GEO.bowlerStartX + (GEO.bowlerEndX - GEO.bowlerStartX) * k;
         this.bowlerRig.object3D.position.set(runX, 0, 0.05);
         this.bowlerRig.object3D.updateMatrixWorld(true);
-        if (k < 1) {
+        if (elapsed < d.release) {
           const parts = this.bowlerEl.components.actor && this.bowlerEl.components.actor.parts;
           const arm = parts && (parts.RightArm || parts.LeftArm);
           const hand = new THREE.Vector3();
@@ -288,6 +289,11 @@ AFRAME.registerComponent('director', {
           this.ball.object3D.position.set(bx, by, bz);
           this.ball.setAttribute('position', `${bx} ${by} ${bz}`);
           if (s > 1.4) this.ball.object3D.visible = false;
+        }
+        if (!this.bowlerFrozen && elapsed >= d.release + 0.5) {
+          this.bowlerFrozen = true;
+          const actor = this.bowlerEl.components.actor;
+          if (actor) actor.setPaused(true);
         }
         if (!this.batterSwung && elapsed >= this.swingAt) {
           this.batterSwung = true;
