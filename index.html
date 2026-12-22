@@ -67,9 +67,7 @@
                 visible="false"></a-sphere>
 
       <a-entity id="banner" ticket-banner position="0 0.34 0"></a-entity>
-      <a-plane id="tapPrompt" position="0 0.22 0.02" width="0.56" height="0.14"
-               material="color: #0f1116; opacity: 0.82; transparent: true; depthWrite: false"
-               text="value: Tap to start; align: center; color: #ffffff; width: 1.4; zOffset: 0.005"></a-plane>
+      <a-entity id="tapPrompt" tap-prompt position="0 0.16 0.05"></a-entity>
     </a-entity>
   </a-entity>
 </a-scene>
@@ -115,6 +113,7 @@ AFRAME.registerComponent('actor', {
       model.position.y -= box.min.y * s;            // feet on the card
       this.parts = {};
       model.traverse((n) => { if (n.name) this.parts[n.name] = n; });
+      if (this.el.id === 'batter' && this.parts.Bat) this.parts.Bat.scale.set(2, 1, 2);
       const clips = model.animations || [];
       const clip = this.data.clip ? THREE.AnimationClip.findByName(clips, this.data.clip) : clips[0];
       if (clip) {
@@ -203,6 +202,28 @@ AFRAME.registerComponent('ticket-banner', {
     cam.getWorldPosition(this._v); o.parent.worldToLocal(this._v);
     o.rotation.y = Math.atan2(this._v.x - o.position.x, this._v.z - o.position.z);   // face the viewer
     o.position.y = this.baseY + 0.05 * this.u + 0.006 * Math.sin(time / 500) * this.u;
+  }
+});
+
+/* ---------- tap-prompt: crisp canvas pill tied to the card ---------- */
+AFRAME.registerComponent('tap-prompt', {
+  init() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 144;
+    const g = c.getContext('2d');
+    g.fillStyle = 'rgba(15, 17, 22, 0.88)';
+    g.beginPath(); g.roundRect(8, 8, 496, 128, 64); g.fill();
+    g.strokeStyle = 'rgba(255, 255, 255, 0.35)'; g.lineWidth = 4; g.stroke();
+    g.fillStyle = '#ffffff';
+    g.font = '700 54px system-ui, -apple-system, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('Tap to start', 256, 74);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.64, 0.18),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false })
+    );
+    this.el.setObject3D('mesh', mesh);
   }
 });
 
