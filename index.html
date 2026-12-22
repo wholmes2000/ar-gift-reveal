@@ -224,6 +224,13 @@ AFRAME.registerComponent('tap-prompt', {
       new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false })
     );
     this.el.setObject3D('mesh', mesh);
+  },
+  tick() {
+    const cam = this.el.sceneEl && this.el.sceneEl.camera;
+    if (!cam) return;
+    const pos = new THREE.Vector3();
+    cam.getWorldPosition(pos);
+    this.el.object3D.lookAt(pos);
   }
 });
 
