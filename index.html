@@ -26,7 +26,7 @@
 <body>
 
 <div id="overlay">
-  <h1>🎄 Merry Christmas — TESTING</h1>
+  <h1>🎄 Merry Christmas</h1>
   <p>Lay the card flat, tap start, then point your camera at it.</p>
   <button id="go" disabled>Loading…</button>
   <div id="status" role="status" aria-live="polite"></div>
@@ -67,6 +67,9 @@
                 visible="false"></a-sphere>
 
       <a-entity id="banner" ticket-banner position="0 0.34 0"></a-entity>
+      <a-plane id="tapPrompt" position="0 0.22 0.02" width="0.56" height="0.14"
+               material="color: #0f1116; opacity: 0.82; transparent: true; depthWrite: false"
+               text="value: Tap to start; align: center; color: #ffffff; width: 1.4; zOffset: 0.005"></a-plane>
     </a-entity>
   </a-entity>
 </a-scene>
@@ -210,24 +213,40 @@ AFRAME.registerComponent('director', {
   init() {
     this.state = 'idle'; this.t = 0;
     this.bowlerFrame = 0; this.timelinePaused = false; this._rafDriven = false;
+    this.tapped = false; this.targetVisible = false;   // the animation waits for a screen tap
     const $ = (id) => document.getElementById(id);
-    this.ball = $('ball'); this.bowlerEl = $('bowler'); this.bowlerRig = $('bowlerRig'); this.batterEl = $('batter'); this.bannerEl = $('banner');
+    this.ball = $('ball'); this.bowlerEl = $('bowler'); this.bowlerRig = $('bowlerRig'); this.batterEl = $('batter'); this.bannerEl = $('banner'); this.tapPrompt = $('tapPrompt');
     this.targetEl = document.querySelector('[mindar-image-target]');
     this.targetEl.addEventListener('targetFound', () => {
-      $('hint').hidden = true;
+      this.targetVisible = true;
       this.timelinePaused = false;
-      if (this.state === 'idle') this.start(); else if (this.state === 'running') this.pause(false);
+      if (this.state === 'idle') {
+        if (this.tapped) { $('hint').hidden = true; this.start(); }
+        else { $('hint').hidden = true; }
+      } else if (this.state === 'running') {
+        $('hint').hidden = true; this.pause(false);
+      }
     });
     this.targetEl.addEventListener('targetLost', () => {
+      this.targetVisible = false;
       this.timelinePaused = true;
       if (this.state === 'running') this.pause(true);
-      if (this.state !== 'idle') return; $('hint').hidden = false;
+      if (this.state !== 'idle') return;
+      $('hint').textContent = 'Point your camera at the card'; $('hint').hidden = false;
     });
-    window.addEventListener('click', () => { if (this.state === 'done') this.start(); });   // tap to replay
+    window.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('#go')) return;   // the Start button only opens the camera
+      if (this.state === 'done') { this.start(); return; }        // tap to replay
+      if (this.state !== 'idle') return;
+      this.tapped = true;
+      if (this.targetVisible) { $('hint').hidden = true; this.start(); }
+      else { $('hint').textContent = 'Point your camera at the card'; $('hint').hidden = false; }
+    });
   },
   actors() { return [this.bowlerEl, this.batterEl].map(e => e.components.actor); },
   pause(p) { this.actors().forEach(a => a && a.setPaused(p)); },
   start() {
+    if (this.tapPrompt) this.tapPrompt.setAttribute('visible', false);
     const d = this.data;
     this.t = 0; this.state = 'running'; this.batterSwung = false; this.releasePoint = null; this.bowlerFrozen = false;
     this.swingAt = Math.max(0, d.release + d.flight - d.contact);
