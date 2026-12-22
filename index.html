@@ -113,7 +113,10 @@ AFRAME.registerComponent('actor', {
       model.position.y -= box.min.y * s;            // feet on the card
       this.parts = {};
       model.traverse((n) => { if (n.name) this.parts[n.name] = n; });
-      if (this.el.id === 'batter' && this.parts.Bat) this.parts.Bat.scale.set(2, 1, 2);
+      if (this.el.id === 'batter' && this.parts.Bat) {
+        this.parts.Bat.scale.x *= 2;
+        this.parts.Bat.scale.z *= 2;
+      }
       const clips = model.animations || [];
       const clip = this.data.clip ? THREE.AnimationClip.findByName(clips, this.data.clip) : clips[0];
       if (clip) {
@@ -225,9 +228,10 @@ AFRAME.registerComponent('tap-prompt', {
     );
     this.el.setObject3D('mesh', mesh);
   },
-  tick() {
+  tock() {
     const cam = this.el.sceneEl && this.el.sceneEl.camera;
-    if (!cam) return;
+    if (!cam || !this.el.object3D.parent) return;
+    this.el.object3D.parent.updateMatrixWorld(true);
     const pos = new THREE.Vector3();
     cam.getWorldPosition(pos);
     this.el.object3D.lookAt(pos);
